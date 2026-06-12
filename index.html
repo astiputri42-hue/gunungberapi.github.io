@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif - Gunung Berapi</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1a1a2e;
+            color: #ffffff;
+        }
+
+        /* Container 16:9 force ratio */
+        .wrapper {
+            width: 100vw;
+            height: 56.25vw; /* 16:9 ratio (9/16 = 0.5625) */
+            max-height: 100vh;
+            max-width: 177.78vh; /* 16/9 = 1.7778 */
+            margin: auto;
+            position: absolute;
+            top: 0; bottom: 0; left: 0; right: 0;
+            display: flex;
+            flex-direction: column;
+            background: #161623;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Top Header */
+        header {
+            height: 10%;
+            background: linear-gradient(90deg, #ff4b2b, #ff416c);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .header-title h1 {
+            font-size: 1.4vw;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-title p {
+            font-size: 0.8vw;
+            opacity: 0.9;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-size: 0.85vw;
+            line-height: 1.4;
+        }
+
+        .header-meta strong {
+            color: #fff;
+        }
+
+        /* Main Body Area Split 50-50 */
+        .main-container {
+            display: flex;
+            height: 90%;
+            width: 100%;
+        }
+
+        /* Left Panel (Content & Navigation) */
+        .left-panel {
+            width: 50%;
+            height: 100%;
+            background: #1f1f38;
+            border-right: 2px solid #2e2e4f;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-hidden: hidden;
+        }
+
+        /* Navigation Feature Buttons */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            height: 8%;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: #2a2a4a;
+            border: 1px solid #3d3d6e;
+            color: #b5b5d5;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9vw;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background: #34345c;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff4b2b, #ff416c);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
+        }
+
+        /* Dynamic Content View Area */
+        .content-view {
+            flex: 1;
+            background: #16162a;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-y: auto;
+            border: 1px solid #2e2e4f;
+            position: relative;
+        }
+
+        /* Custom Scrollbar for left content */
+        .content-view::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-view::-webkit-scrollbar-track {
+            background: #16162a;
+        }
+        .content-view::-webkit-scrollbar-thumb {
+            background: #3d3d6e;
+            border-radius: 3px;
+        }
+
+        /* Content Typo Styles */
+        .tab-content {
+            display: none;
+            height: 100%;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.3vw;
+            color: #ff4b2b;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3d3d6e;
+            padding-bottom: 8px;
+        }
+
+        p, li {
+            font-size: 0.95vw;
+            line-height: 1.6;
+            color: #d1d1e9;
+            margin-bottom: 12px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Quiz Specific Styling */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: #232343;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9vw;
+        }
+
+        .question-text {
+            font-size: 1.05vw;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-item {
+            background: #232343;
+            border: 1px solid #343460;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9vw;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background: #2d2d54;
+            border-color: #ff416c;
+        }
+
+        .option-item.selected {
+            background: rgba(255, 75, 43, 0.15);
+            border-color: #ff4b2b;
+            color: #fff;
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .quiz-btn {
+            background: #ff4b2b;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9vw;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .quiz-btn:hover {
+            background: #e03e1f;
+        }
+
+        .quiz-btn:disabled {
+            background: #4a4a6a;
+            color: #8a8aab;
+            cursor: not-allowed;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        .score-display {
+            font-size: 3vw;
+            font-weight: bold;
+            color: #00ffcc;
+            margin: 20px 0;
+        }
+
+        /* Right Panel (Full 3D AR Embed) */
+        .right-panel {
+            width: 50%;
+            height: 100%;
+            background: #0d0d1a;
+            position: relative;
+        }
+
+        .ar-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+        
+        .ar-loading-hint {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.75vw;
+            pointer-events: none;
+            color: #00ffcc;
+            border: 1px solid rgba(0,255,204,0.3);
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- HEADER IDENTITAS -->
+        <header>
+            <div class="header-title">
+                <h1>Media Pembelajaran Interaktif: Gunung Berapi</h1>
+                <p>Materi Vulkanisme - Geografi SMA Kelas X (Fase E)</p>
+            </div>
+            <div class="header-meta">
+                Penyusun: <strong>Asti Riani Putri, S.St, M.T</strong><br>
+                Instansi: <strong>SMAN 1 NGUNUT</strong>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-container">
+            
+            <!-- SEPARUH KIRI: KONTEN & SELEKSI FITUR -->
+            <div class="left-panel">
+                <!-- Navigasi Menu Fitur -->
+                <div class="nav-tabs">
+                    <button class="tab-btn active" onclick="switchTab('tujuan')">Tujuan Pembelajaran</button>
+                    <button class="tab-btn" onclick="switchTab('materi')">Uraian Materi</button>
+                    <button class="tab-btn" onclick="switchTab('evaluasi')">10 Soal Pilihan Ganda</button>
+                </div>
+
+                <!-- Konten Dinamis -->
+                <div class="content-view">
+                    
+                    <!-- TAB TUJUAN PEMBELAJARAN -->
+                    <div id="tujuan" class="tab-content active">
+                        <h2>Tujuan Pembelajaran (Fase E)</h2>
+                        <p>Setelah mengikuti rangkaian proses pembelajaran menggunakan media interaktif ini, diharapkan:</p>
+                        <ul>
+                            <li>Peserta didik mampu mengidentifikasi karakteristik utama dan tipe-tipe gunung berapi di Indonesia dengan tepat.</li>
+                            <li>Peserta didik dapat menganalisis proses dinamika vulkanisme serta mengevaluasi dampaknya terhadap kehidupan manusia dan lingkungan sekitar.</li>
+                            <li>Peserta didik mampu mengkorelasikan fenomena intrusi dan ekstrusi magma menggunakan visualisasi objek 3D secara mandiri dan kritis.</li>
+                        </ul>
+                        <p style="margin-top: 25px; font-style: italic; color: #ff416c; font-size: 0.85vw;">
+                            💡 Petunjuk: Anda dapat berinteraksi langsung dengan model gunung api 3D AR di panel sebelah kanan (putar, perbesar, geser) sembari membaca materi dan menjawab evaluasi.
+                        </p>
+                    </div>
+
+                    <!-- TAB URAIAN MATERI -->
+                    <div id="materi" class="tab-content">
+                        <h2>Uraian Materi: Vulkanisme</h2>
+                        
+                        <h3>A. Pengertian Vulkanisme</h3>
+                        <p>Vulkanisme adalah semua peristiwa yang berhubungan dengan naiknya magma dari dalam bumi menuju ke permukaan bumi (litosfer). Pergerakan ini didorong oleh tekanan gas yang sangat tinggi di dalam dapur magma.</p>
+                        
+                        <h3>B. Intrusi vs Ekstrusi Magma</h3>
+                        <ul>
+                            <li><strong>Intrusi Magma:</strong> Proses penyusupan magma ke dalam celah-celah batuan kulit bumi, namun <em>tidak sampai</em> menembus ke luar permukaan bumi.</li>
+                            <li><strong>Ekstrusi Magma:</strong> Proses keluarnya magma menuju ke permukaan bumi, yang biasa dikenal dengan peristiwa erupsi gunung berapi.</li>
+                        </ul>
+
+                        <h3>C. Bentuk-Bentuk Gunung Api Utama</h3>
+                        <p>Berdasarkan sifat magma dan kekuatan letusannya, gunung api terbagi menjadi tiga bentuk utama:</p>
+                        <ol style="padding-left: 20px; margin-bottom: 15px; color: #d1d1e9; font-size: 0.95vw;">
+                            <li style="margin-bottom: 8px;"><strong>Strato (Kerucut):</strong> Terbentuk akibat kombinasi letusan eksplosif dan lelehan efusif yang bergantian secara terus menerus. Bentuk ini paling mendominasi di Indonesia. Contoh: Gunung Merapi, Gunung Semeru.</li>
+                            <li style="margin-bottom: 8px;"><strong>Maar (Danau Kawah):</strong> Terbentuk akibat sebuah ledakan ekslosif yang sangat dahsyat, meninggalkan lubang/kawah besar yang terisi air. Contoh: Gunung Lamongan di Jawa Timur.</li>
+                            <li style="margin-bottom: 8px;"><strong>Perisai (Tameng):</strong> Terbentuk akibat keluarnya magma yang sangat encer dengan tekanan gas rendah. Lerengnya sangat landai mirip tameng. Contoh: Gunung Mauna Loa di Hawaii.</li>
+                        </ol>
+
+                        <h3>D. Gejala Pascavulkanik</h3>
+                        <p>Setelah gunung api tidak aktif atau selesai meletus, sering muncul gejala alam sisa seperti: <strong>Geyser</strong> (sumber air panas memancar berkala), <strong>Mofet</strong> (gas beracun CO2), <strong>Solfatar</strong> (gas belerang), dan <strong>Fumarol</strong> (uap air).</p>
+                    </div>
+
+                    <!-- TAB EVALUASI / QUIZ -->
+                    <div id="evaluasi" class="tab-content">
+                        <div id="quiz-container">
+                            <div class="quiz-header">
+                                <span id="question-counter">Soal 1 dari 10</span>
+                                <span id="score-counter">Skor: 0</span>
+                            </div>
+                            <div class="question-text" id="question-text">Memuat pertanyaan...</div>
+                            <div class="options-list" id="options-list">
+                                <!-- Pilihan jawaban akan dibuat otomatis oleh Javascript -->
+                            </div>
+                            <div class="quiz-controls">
+                                <button class="quiz-btn" id="prev-btn" onclick="prevQuestion()" disabled>Kembali</button>
+                                <button class="quiz-btn" id="next-btn" onclick="nextQuestion()">Selanjutnya</button>
+                            </div>
+                        </div>
+                        
+                        <div id="result-container" class="result-screen" style="display: none;">
+                            <h2>Evaluasi Selesai!</h2>
+                            <p>Terima kasih telah menyelesaikan sesi evaluasi materi Gunung Berapi.</p>
+                            <div class="score-display" id="final-score">0 / 100</div>
+                            <p id="result-feedback"></p>
+                            <button class="quiz-btn" style="margin-top: 15px;" onclick="resetQuiz()">Ulangi Kuis</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SEPARUH KANAN: EMBEDDED FRAME ASSEMBLR.EDU (FULL FRAME) -->
+            <div class="right-panel">
+                <div class="ar-loading-hint">✨ 3D AR Active Viewport</div>
+                <!-- Embed Code Real dari asblr.com/UEPfm3 -->
+                <iframe class="ar-placeholder" 
+                        src="https://asblr.com/UEPfm3" 
+                        allowfullscreen 
+                        allow="xr-spatial-tracking">
+                </iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC FOR INTERACTION -->
+    <script>
+        // 1. Tab Navigation Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            // Find button that has matching onclick attribute
+            event.currentTarget.classList.add('active');
+        }
+
+        // 2. Data 10 Soal Pilihan Ganda (Opsi 5, Benar 1)
+        const quizData = [
+            {
+                q: "Peristiwa penyusupan magma di dalam batuan litosfer yang tidak sampai ke permukaan bumi disebut...",
+                options: ["A. Ekstrusi magma", "B. Intrusi magma", "C. Erupsi sentral", "D. Efusif", "E. Eksplosif"],
+                correct: 1
+            },
+            {
+                q: "Gunung api yang berbentuk seperti perisai atau tameng memiliki karakteristik lereng yang sangat landai. Hal ini disebabkan oleh...",
+                options: ["A. Magma yang dikeluarkan sangat kental", "B. Tekanan gas magmatik yang sangat tinggi", "C. Magma yang sangat encer dengan tekanan gas rendah", "D. Selingan antara letusan eksplosif dan efusif", "E. Penyumbatan pada pipa kepunden gunung api"],
+                correct: 2
+            },
+            {
+                q: "Erupsi yang terjadi pada gunung api yang mengeluarkan material padat, gas, dan cair secara bersamaan dengan ledakan yang kuat disebut erupsi...",
+                options: ["A. Efusif", "B. Eksplosif", "C. Campuran", "D. Linear", "E. Areal"],
+                correct: 1
+            },
+            {
+                q: "Berikut ini yang termasuk ke dalam material padat (eflata) yang dikeluarkan saat gunung api meletus adalah...",
+                options: ["A. Lapili, bom, dan pasir gunung api", "B. Lava, lahar, dan solfatar", "C. Mofet, fumarol, dan geyser", "D. Lapili, lava, dan mofet", "E. Bom, lahar, dan geyser"],
+                correct: 0
+            },
+            {
+                q: "Gejala pascavulkanik yang ditandai dengan munculnya sumber air panas yang memancar secara berkala ke udara disebut...",
+                options: ["A. Fumarol", "B. Solfatar", "C. Mofet", "D. Geyser", "E. Artesis"],
+                correct: 3
+            },
+            {
+                q: "Gunung Merapi di Jawa Tengah merupakan contoh gunung api yang sering mengalami erupsi campuran antara efusif dan eksplosif. Bentuk gunung api ini adalah...",
+                options: ["A. Maar", "B. Perisai", "C. Strato", "D. Kaldera", "E. Linier"],
+                correct: 2
+            },
+            {
+                q: "Gas beracun berupa karbon dioksida (CO2) yang keluar dari rekahan gunung berapi dinamakan...",
+                options: ["A. Solfatar", "B. Fumarol", "C. Mofet", "D. Geyser", "E. Lahar"],
+                correct: 2
+            },
+            {
+                q: "Dampak positif dari fenomena vulkanisme bagi sektor pertanian di sekitar lereng gunung berapi adalah...",
+                options: ["A. Tersedianya energi geothermal yang melimpah", "B. Tanah menjadi subur akibat abu vulkanik yang kaya unsur hara", "C. Banyaknya bahan galian tambang seperti belerang dan pasir", "D. Terbentuknya objek wisata pemandian air panas", "E. Meningkatnya curah hujan orografis"],
+                correct: 1
+            },
+            {
+                q: "Batuan beku yang terbentuk dari pembekuan magma yang terjadi di dalam gang atau celah batuan sebelum mencapai permukaan bumi disebut batuan...",
+                options: ["A. Beku dalam (Plutonik)", "B. Beku korok/gang", "C. Beku luar (Efusi)", "D. Sedimen klastik", "E. Metamorf"],
+                correct: 1
+            },
+            {
+                q: "Tindakan mitigasi yang paling tepat ketika terjadi erupsi gunung berapi secara tiba-tiba saat Anda berada di kawasan rawan bencana adalah...",
+                options: ["A. Bersembunyi di dalam goa atau bunker terdekat", "B. Menggunakan masker, pelindung mata, dan segera mengikuti jalur evakuasi menuju titik aman", "C. Mendekati kawah untuk mendokumentasikan fenomena alam", "D. Berdiam diri di dalam rumah hingga situasi dirasa aman", "E. Menyelamatkan seluruh barang berharga ke dalam kendaraan"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // Render Current Question
+        function loadQuestion() {
+            const currentData = quizData[currentQuestion];
+            
+            // Update Text Counters
+            document.getElementById('question-counter').innerText = `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+            document.getElementById('question-text').innerText = currentData.q;
+            
+            // Update Score Tracker View real-time
+            calculateLiveScore();
+
+            // Render Options
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            currentData.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                if (userAnswers[currentQuestion] === idx) {
+                    div.classList.add('selected');
+                }
+                div.innerText = opt;
+                div.onclick = () => selectOption(idx);
+                optionsList.appendChild(div);
+            });
+
+            // Adjust Navigation Control Buttons
+            document.getElementById('prev-btn').disabled = (currentQuestion === 0);
+            if (currentQuestion === quizData.length - 1) {
+                document.getElementById('next-btn').innerText = "Selesai";
+            } else {
+                document.getElementById('next-btn').innerText = "Selanjutnya";
+            }
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            // Re-render to show selection
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function calculateLiveScore() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizData[idx].correct) score++;
+            });
+            document.getElementById('score-counter').innerText = `Skor: ${score * 10}`;
+            return score;
+        }
+
+        function showResults() {
+            const finalCorrect = calculateLiveScore();
+            const finalScoreVal = finalCorrect * 10;
+            
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+            
+            document.getElementById('final-score').innerText = `${finalScoreVal} / 100`;
+            
+            let feedback = "";
+            if (finalScoreVal >= 80) feedback = "Luar biasa! Pemahaman Anda terhadap materi vulkanisme sangat matang.";
+            else if (finalScoreVal >= 60) feedback = "Bagus! Anda sudah menguasai sebagian besar materi dasar gunung berapi.";
+            else feedback = "Tetap semangat! Pelajari kembali penjelasan materi dan amati kembali visualisasi model 3D di sebelah kanan.";
+            
+            document.getElementById('result-feedback').innerText = feedback;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+            loadQuestion();
+        }
+
+        // Initialize Quiz on startup
+        window.onload = function() {
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
